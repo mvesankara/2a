@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Facebook, Instagram, Linkedin, Youtube } from "lucide-react";
+import { ASSOCIATION_LOCATIONS } from "@/lib/association";
 
 const navigation = [
   { label: "Accueil", href: "/" },
@@ -11,7 +12,7 @@ const navigation = [
 ];
 
 const liens = [
-  { label: "Espace membre", href: "/my-space" },
+  { label: "Espace membre", href: "/dashboard" },
   { label: "Faire un don", href: "/don" },
   { label: "Mentions légales", href: "/mentions-legales" },
   { label: "Politique de confidentialité", href: "/confidentialite" },
@@ -86,7 +87,9 @@ export default function Footer() {
             <ul className="space-y-3 text-sm text-white/70">
               <li>📞 +241 00 00 00 00</li>
               <li>✉️ contact@acteurs-avenir.org</li>
-              <li>📍 Libreville, Gabon</li>
+              {ASSOCIATION_LOCATIONS.map(({ city, country }) => (
+                <li key={city}>📍 {city}, {country}</li>
+              ))}
             </ul>
           </div>
         </div>

@@ -14,6 +14,7 @@ const pageTitles: Record<string, string> = {
   "/dashboard/taches":   "Mes tâches",
   "/dashboard/articles": "Articles",
   "/dashboard/participations": "Mes participations",
+  "/dashboard/evenements": "Événements",
   "/dashboard/notifications": "Notifications",
   "/dashboard/messages": "Messages",
   "/dashboard/paiements": "Paiements",

@@ -17,7 +17,7 @@ export async function PATCH(request: NextRequest) {
       firstName, lastName, city, country, personalDescription,
       skills, associationContribution, phone, gender, motivation,
       dateOfBirth, address, profession, organization, interests,
-      membershipType, membershipExpiresAt,
+      membershipType, membershipExpiresAt, jobTitle,
     } = body;
 
     const profile = await prisma.profile.update({
@@ -38,6 +38,7 @@ export async function PATCH(request: NextRequest) {
         ...(organization !== undefined && { organization }),
         ...(interests !== undefined && { interests }),
         ...(membershipType !== undefined && { membershipType }),
+        ...(jobTitle !== undefined && { jobTitle }),
         ...(dateOfBirth !== undefined && {
           dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : null,
         }),

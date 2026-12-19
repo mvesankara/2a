@@ -18,7 +18,7 @@ const navItems = [
   { href: "/dashboard/taches", icon: CheckSquare, label: "Mes tâches" },
   { href: "/dashboard/articles", icon: Newspaper, label: "Articles" },
   { href: "/dashboard/participations", icon: Star, label: "Mes participations" },
-  { href: "/evenements", icon: CalendarDays, label: "Événements" },
+  { href: "/dashboard/evenements", icon: CalendarDays, label: "Événements" },
   { href: "/dashboard/notifications", icon: Bell, label: "Notifications", badge: true },
   { href: "/dashboard/messages", icon: MessageSquare, label: "Messages" },
   { href: "/dashboard/paiements", icon: CreditCard, label: "Paiements" },
@@ -36,12 +36,12 @@ export default function Sidebar() {
     queryFn: async () => {
       const token = localStorage.getItem("token");
       if (!token) return 0;
-      const r = await fetch("/api/notifications", {
+      const r = await fetch("/api/notifications?pageSize=1", {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!r.ok) return 0;
-      const data: Array<{ isRead: boolean }> = await r.json();
-      return data.filter((n) => !n.isRead).length;
+      const data: { stats: { unread: number } } = await r.json();
+      return data.stats.unread;
     },
     staleTime: 30_000,
   });
@@ -76,6 +76,7 @@ export default function Sidebar() {
         {navItems.map(({ href, icon: Icon, label, badge }) => {
           const aliases: Record<string, string[]> = {
             "/dashboard/espace-personnel": ["/dashboard/profil"],
+            "/dashboard/evenements": ["/evenements"],
           };
           const isActive =
             pathname === href ||

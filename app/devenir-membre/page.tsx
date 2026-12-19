@@ -6,7 +6,7 @@ import MembershipForm from "@/components/membership/MembershipForm";
 
 export const metadata = {
   title: "Devenir membre – 2A Acteurs de l'Avenir",
-  description: "Rejoignez notre mouvement. Ensemble, agissons pour un avenir durable et solidaire au Gabon.",
+  description: "Rejoignez notre mouvement. Ensemble, agissons pour un avenir durable et solidaire en France et au Gabon.",
 };
 
 export default function DevenirMembrePage() {

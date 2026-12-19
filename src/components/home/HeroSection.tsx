@@ -14,7 +14,7 @@ export default function HeroSection() {
           {/* Left content */}
           <div>
             <div className="inline-flex items-center gap-2 bg-accent/10 text-accent rounded-full px-4 py-1.5 text-sm font-medium mb-6">
-              🌍 Association au Gabon
+              🌍 Association en France et au Gabon
             </div>
 
             <h1 className="text-4xl md:text-5xl xl:text-6xl font-black text-primary leading-tight mb-4">
@@ -29,7 +29,7 @@ export default function HeroSection() {
             <p className="text-gray-600 text-lg leading-relaxed max-w-lg mb-10">
               Acteurs de l&apos;Avenir est une association engagée pour accompagner
               la mise en place de solutions durables visant à améliorer les conditions
-              de vie des populations en difficulté au Gabon.
+              de vie des populations en difficulté en France et au Gabon.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4">
