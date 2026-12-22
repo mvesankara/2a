@@ -32,6 +32,7 @@ describe("utilitaires de contact", () => {
     assert.equal(isContactSubject("presse"), true);
     assert.equal(isContactSubject("inconnu"), false);
     assert.equal(subjectLabel("don"), "Don et soutien");
+    assert.equal(subjectLabel("donnees"), "Données personnelles (RGPD)");
   });
   it("lit l'adresse du client", () => {
     assert.equal(clientIp(new Headers({ "x-forwarded-for": "1.2.3.4, 10.0.0.1" })), "1.2.3.4");

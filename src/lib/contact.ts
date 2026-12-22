@@ -7,6 +7,7 @@ export const CONTACT_SUBJECTS = [
   { value: "adhesion", label: "Adhésion et bénévolat" },
   { value: "don", label: "Don et soutien" },
   { value: "presse", label: "Presse et médias" },
+  { value: "donnees", label: "Données personnelles (RGPD)" },
   { value: "autre", label: "Autre" },
 ] as const;
 
