@@ -11,6 +11,7 @@ import {
   Type, CheckCircle,
 } from "lucide-react";
 import { getToken } from "@/lib/api";
+import { ARTICLE_SECTIONS, DEFAULT_ARTICLE_SECTION, type ArticleSection } from "@/lib/articles";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Visibility = "public" | "membres" | "prive";
@@ -323,6 +324,7 @@ export default function NewArticlePage({ categories: initialCategories }: { cate
   const [summary,    setSummary]    = useState("");
   const [content,    setContent]    = useState("");
   const [category,   setCategory]   = useState("");
+  const [section,    setSection]    = useState<ArticleSection>(DEFAULT_ARTICLE_SECTION);
   const [visibility, setVisibility] = useState<Visibility>("public");
   const [tags,       setTags]       = useState<string[]>([]);
   const [tagInput,   setTagInput]   = useState("");
@@ -370,7 +372,7 @@ export default function NewArticlePage({ categories: initialCategories }: { cate
       // 1. Create / save article
       const article = await apiFetch("/articles", {
         method: "POST",
-        body: JSON.stringify({ title, summary, content, category: category || null, tags, visibility, published: publish }),
+        body: JSON.stringify({ title, summary, content, section, category: category || null, tags, visibility, published: publish }),
       });
 
       // 2. Upload cover image if selected
@@ -563,6 +565,25 @@ export default function NewArticlePage({ categories: initialCategories }: { cate
               </div>
               <p className="text-[11px] text-gray-400">Laissez vide pour publier immédiatement.</p>
             </div>
+          </div>
+
+          {/* Rubrique */}
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-2">
+            <label htmlFor="article-section" className="text-sm font-bold text-gray-800">
+              Rubrique <span className="text-red-500">*</span>
+            </label>
+            <div className="relative">
+              <select
+                id="article-section"
+                value={section}
+                onChange={e => setSection(e.target.value as ArticleSection)}
+                className="w-full appearance-none border border-gray-200 rounded-xl pl-3 pr-8 py-2.5 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
+              >
+                {ARTICLE_SECTIONS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
+              </select>
+              <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+            </div>
+            <p className="text-[11px] text-gray-400">Onglet de la page Actualités où l&apos;article apparaîtra.</p>
           </div>
 
           {/* Catégorie */}

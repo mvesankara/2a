@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { getToken } from "@/lib/api";
+import { ARTICLE_SECTIONS, DEFAULT_ARTICLE_SECTION } from "@/lib/articles";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface AuthorProfile {
@@ -24,6 +25,7 @@ interface Article {
   summary:         string;
   content:         string;
   published:       boolean;
+  section:         string;
   category:        string | null;
   imageUrl:        string | null;
   views:           number;
@@ -102,6 +104,7 @@ function ArticleModal({
   const [summary,   setSummary]   = useState(article?.summary   ?? "");
   const [content,   setContent]   = useState(article?.content   ?? "");
   const [category,  setCategory]  = useState(article?.category  ?? "");
+  const [section,   setSection]   = useState<string>(article?.section ?? DEFAULT_ARTICLE_SECTION);
   const [published, setPublished] = useState(article?.published ?? false);
   const [loading,   setLoading]   = useState(false);
   const [error,     setError]     = useState("");
@@ -112,7 +115,7 @@ function ArticleModal({
     e.preventDefault();
     setError(""); setLoading(true);
     try {
-      await onSave({ title, summary, content, category: category || null, published });
+      await onSave({ title, summary, content, section, category: category || null, published });
       onClose();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Erreur");
@@ -149,6 +152,13 @@ function ArticleModal({
             <textarea value={content} onChange={e => setContent(e.target.value)} required rows={6}
               className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
               placeholder="Contenu complet de l'article..." />
+          </div>
+          <div>
+            <label htmlFor="modal-section" className="text-sm font-medium text-gray-700 mb-1 block">Rubrique *</label>
+            <select id="modal-section" value={section} onChange={e => setSection(e.target.value)}
+              className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+              {ARTICLE_SECTIONS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
+            </select>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -403,7 +413,7 @@ export default function ArticlesPage({ currentProfileId }: { currentProfileId: s
                             }
                           </div>
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold text-gray-800 leading-snug line-clamp-2">{art.title}</p>
+                            <Link href={`/actualites/${art.id}`} className="text-sm font-semibold text-gray-800 leading-snug line-clamp-2 hover:text-primary hover:underline">{art.title}</Link>
                             <p className="text-xs text-gray-400 mt-0.5 line-clamp-2 leading-snug">{art.summary}</p>
                           </div>
                         </div>

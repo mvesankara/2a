@@ -111,6 +111,7 @@ model Profile {
   documentFolders   DocumentFolder[]
   documentShares    DocumentShare[]
 
+  contactMessages ContactMessage[]
   @@map("profiles")
 }
 
@@ -365,6 +366,7 @@ model Article {
   summary         String
   content         String
   published       Boolean  @default(false)
+  section         String   @default("vie_associative")
   category        String?
   imageUrl        String?  @map("image_url")
   views           Int      @default(0)
@@ -378,6 +380,7 @@ model Article {
   createdAt       DateTime? @default(now()) @map("created_at")
   updatedAt       DateTime? @updatedAt @map("updated_at")
 
+  @@index([published, visibility, section])
   @@map("articles")
 }
 
@@ -493,4 +496,22 @@ model PersonalProject {
   createdAt   DateTime @default(now()) @map("created_at")
 
   @@map("personal_projects")
+}
+
+model ContactMessage {
+  id        String   @id @default(uuid())
+  subject   String
+  name      String
+  email     String
+  message   String
+  profileId String?  @map("profile_id")
+  profile   Profile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  ipHash    String?  @map("ip_hash")
+  status    String   @default("nouveau")
+  consentAt DateTime @map("consent_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([ipHash, createdAt])
+  @@map("contact_messages")
 }

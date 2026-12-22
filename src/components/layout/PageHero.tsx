@@ -3,7 +3,14 @@ import Link from "next/link";
 import { ChevronRight, MapPin } from "lucide-react";
 import { ASSOCIATION_LOCATIONS } from "@/lib/association";
 
-export default function AboutHero({ imageSrc }: { imageSrc: string | null }) {
+interface PageHeroProps {
+  title: string;
+  breadcrumb: string;
+  description: string;
+  imageSrc: string | null;
+}
+
+export default function PageHero({ title, breadcrumb, description, imageSrc }: PageHeroProps) {
   return (
     <section className="relative overflow-hidden bg-gradient-to-r from-[#03202C] via-[#06343D] to-primary text-white">
       <div className="absolute inset-y-0 right-0 hidden w-[58%] md:block [clip-path:polygon(0_0,17%_45%,2%_100%,100%_100%,100%_0)]">
@@ -21,16 +28,15 @@ export default function AboutHero({ imageSrc }: { imageSrc: string | null }) {
               <Link href="/" className="transition-colors hover:text-white">Accueil</Link>
             </li>
             <li aria-hidden="true"><ChevronRight size={14} /></li>
-            <li aria-current="page">À propos</li>
+            <li aria-current="page">{breadcrumb}</li>
           </ol>
         </nav>
 
         <div className="mt-4 md:max-w-[44%]">
-          <h1 className="text-4xl font-black leading-tight md:text-5xl">À propos de 2A</h1>
+          <h1 className="text-4xl font-black leading-tight md:text-5xl">{title}</h1>
           <div className="mb-4 mt-3 h-1 w-16 rounded-full bg-accent" />
           <p className="text-base leading-relaxed text-white/90 md:text-lg">
-            Une association d&apos;engagement, de formation et de projets concrets
-            au service des personnes, des familles et des communautés.
+            {description}
           </p>
         </div>
 

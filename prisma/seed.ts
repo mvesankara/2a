@@ -465,14 +465,23 @@ async function main() {
     { id: "art-020", title: "Volontariat international : retours d'expériences",                summary: "Ils ont donné de leur temps à l'étranger et en sont revenus transformés.",                           category: "Engagement",    authorId: "prof-jean-demo",     published: true,  views: 510,  likes: 73,  date: "2025-03-03" },
   ];
 
+  const articleSections: Record<string, string> = {
+    "art-001": "formations", "art-002": "projets",    "art-004": "projets",
+    "art-006": "evenements", "art-007": "projets",    "art-008": "evenements",
+    "art-009": "projets",    "art-010": "formations", "art-011": "formations",
+    "art-012": "evenements", "art-014": "projets",    "art-016": "projets",
+    "art-019": "formations",
+  };
+
   for (const a of articles) {
+    const section = articleSections[a.id] ?? "vie_associative";
     await prisma.article.upsert({
       where: { id: a.id },
-      update: { views: a.views, likes: a.likes, published: a.published },
+      update: { views: a.views, likes: a.likes, published: a.published, section },
       create: {
         id: a.id, title: a.title, summary: a.summary,
         content: `<p>${a.summary}</p><p>Contenu complet de l'article à venir...</p>`,
-        category: a.category, published: a.published,
+        category: a.category, section, published: a.published,
         views: a.views, likes: a.likes,
         authorProfileId: a.authorId,
         date: new Date(a.date), createdAt: new Date(a.date),

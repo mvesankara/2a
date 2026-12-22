@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Facebook, Instagram, Linkedin, Youtube } from "lucide-react";
-import { ASSOCIATION_LOCATIONS } from "@/lib/association";
+import { ASSOCIATION_LOCATIONS, CONTACT_EMAIL, CONTACT_PHONE, SOCIAL_LINKS } from "@/lib/association";
+import { SOCIAL_STYLES } from "@/components/layout/SocialIcons";
 
 const navigation = [
   { label: "Accueil", href: "/" },
@@ -34,22 +34,21 @@ export default function Footer() {
               Acteurs de l&apos;Avenir, ensemble pour construire un futur meilleur.
             </p>
             <div className="flex gap-3">
-              {[
-                { Icon: Facebook, href: "https://facebook.com" },
-                { Icon: Instagram, href: "https://instagram.com" },
-                { Icon: Linkedin, href: "https://linkedin.com" },
-                { Icon: Youtube, href: "https://youtube.com" },
-              ].map(({ Icon, href }) => (
+              {SOCIAL_LINKS.map(({ name, href }) => {
+                const { Icon } = SOCIAL_STYLES[name];
+                return (
                 <a
-                  key={href}
+                  key={name}
                   href={href}
+                  aria-label={`${name} (nouvel onglet)`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/70 hover:text-accent hover:border-accent transition-colors"
                 >
                   <Icon size={16} />
                 </a>
-              ))}
+                );
+              })}
             </div>
           </div>
 
@@ -85,8 +84,8 @@ export default function Footer() {
           <div>
             <h4 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Contact</h4>
             <ul className="space-y-3 text-sm text-white/70">
-              <li>📞 +241 00 00 00 00</li>
-              <li>✉️ contact@acteurs-avenir.org</li>
+              <li>📞 {CONTACT_PHONE}</li>
+              <li>✉️ {CONTACT_EMAIL}</li>
               {ASSOCIATION_LOCATIONS.map(({ city, country }) => (
                 <li key={city}>📍 {city}, {country}</li>
               ))}
