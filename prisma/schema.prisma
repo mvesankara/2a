@@ -117,6 +117,7 @@ model Profile {
   documentShares    DocumentShare[]
 
   contactMessages ContactMessage[]
+  donations       Donation[]
 
   @@index([status, createdAt])
   @@map("profiles")
@@ -521,4 +522,31 @@ model ContactMessage {
   @@index([createdAt])
   @@index([ipHash, createdAt])
   @@map("contact_messages")
+}
+
+/// Promesse de don faite depuis /don. Le statut passe à « recu » quand le bureau constate le versement.
+model Donation {
+  id                String    @id @default(uuid())
+  reference         String    @unique
+  amountCents       Int       @map("amount_cents")
+  currency          String    @default("EUR")
+  frequency         String
+  method            String
+  status            String    @default("en_attente")
+  donorName         String    @map("donor_name")
+  donorEmail        String    @map("donor_email")
+  wantsReceipt      Boolean   @default(false) @map("wants_receipt")
+  receiptAddress    String?   @map("receipt_address")
+  profileId         String?   @map("profile_id")
+  profile           Profile?  @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  ipHash            String?   @map("ip_hash")
+  consentAt         DateTime  @map("consent_at")
+  receivedAt        DateTime? @map("received_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@index([ipHash, createdAt])
+  @@index([profileId])
+  @@map("donations")
 }

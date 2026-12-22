@@ -1,16 +1,12 @@
-import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getUserFromRequest } from "@/lib/auth-middleware";
 import { CONTACT_EMAIL } from "@/lib/association";
 import { sendEmail } from "@/lib/email";
+import { hashIp } from "@/lib/ip-hash";
 import { CONTACT_RATE_LIMIT, clientIp, contactFieldErrors, contactSchema, subjectLabel } from "@/lib/contact";
 
 const ACCEPTED = { message: "Merci, votre message a bien été envoyé." };
-
-function hashIp(ip: string | null): string | null {
-  return ip ? createHash("sha256").update(`${process.env.JWT_SECRET}:${ip}`).digest("hex") : null;
-}
 
 const escapeHtml = (text: string) =>
   text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);

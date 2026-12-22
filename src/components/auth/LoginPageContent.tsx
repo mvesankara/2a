@@ -48,7 +48,7 @@ const cardMeta: Record<Mode, { title: string; desc: string }> = {
   },
 };
 
-const SAFE_REDIRECT_PREFIXES = ["/dashboard", "/my-space", "/projets", "/actualites", "/evenements"];
+const SAFE_REDIRECT_PREFIXES = ["/dashboard", "/my-space", "/projets", "/actualites", "/evenements", "/don"];
 
 function getSafeRedirect(param: string | null): string {
   if (!param) return "/dashboard";
