@@ -87,6 +87,11 @@ model Profile {
   themePreference         String        @default("clair") @map("theme_preference")
   role                    UserRole?
   status                  ProfileStatus @default(pending)
+  reviewedAt              DateTime?     @map("reviewed_at")
+  reviewedById            String?       @map("reviewed_by")
+  reviewedBy              Profile?      @relation("MembershipReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedProfiles        Profile[]     @relation("MembershipReviewer")
+  rejectionReason         String?       @map("rejection_reason")
   isEmailVerified         Boolean       @default(false) @map("is_email_verified")
   skills                  String[]
   associationContribution String?       @map("association_contribution")
@@ -112,6 +117,8 @@ model Profile {
   documentShares    DocumentShare[]
 
   contactMessages ContactMessage[]
+
+  @@index([status, createdAt])
   @@map("profiles")
 }
 

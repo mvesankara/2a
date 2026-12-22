@@ -6,8 +6,9 @@ import { useAuth } from "@/hooks/useAuth";
 import {
   LayoutDashboard, User, FolderOpen, CheckSquare, Newspaper,
   Bell, MessageSquare, CreditCard, CalendarDays, FileText,
-  Settings, Users, Headphones, Star,
+  Settings, Users, Headphones, Star, ShieldCheck,
 } from "lucide-react";
+import { canReviewMemberships } from "@/lib/membership-review";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 
@@ -29,7 +30,22 @@ const navItems = [
 export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { signOut } = useAuth();
+  const { signOut, profile } = useAuth();
+  const isReviewer = profile?.status === "approved" && canReviewMemberships(profile.role);
+
+  const { data: pendingMemberships = 0 } = useQuery<number>({
+    queryKey: ["sidebar-admin-pending"],
+    enabled: isReviewer,
+    queryFn: async () => {
+      const token = localStorage.getItem("token");
+      if (!token) return 0;
+      const r = await fetch("/api/admin/members?status=pending", { headers: { Authorization: `Bearer ${token}` } });
+      if (!r.ok) return 0;
+      const data: { counts: { pending: number } } = await r.json();
+      return data.counts.pending;
+    },
+    staleTime: 30_000,
+  });
 
   const { data: unread = 0 } = useQuery<number>({
     queryKey: ["sidebar-unread"],
@@ -103,6 +119,32 @@ export default function Sidebar() {
             </Link>
           );
         })}
+
+        {isReviewer && (
+          <div className="pt-4">
+            <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-white/40">Administration</p>
+            <Link
+              href="/dashboard/admin/adhesions"
+              className={cn(
+                "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors",
+                pathname.startsWith("/dashboard/admin/adhesions")
+                  ? "bg-accent text-white"
+                  : "text-white/70 hover:text-white hover:bg-white/10"
+              )}
+            >
+              <ShieldCheck size={18} className="flex-shrink-0" />
+              <span className="flex-1">Adhésions</span>
+              {pendingMemberships > 0 && (
+                <span
+                  className="min-w-[20px] h-5 bg-amber-400 text-primary text-[10px] font-bold rounded-full flex items-center justify-center px-1"
+                  aria-label={`${pendingMemberships} demande${pendingMemberships > 1 ? "s" : ""} en attente`}
+                >
+                  {pendingMemberships > 99 ? "99+" : pendingMemberships}
+                </span>
+              )}
+            </Link>
+          </div>
+        )}
       </nav>
 
       {/* Invite card */}

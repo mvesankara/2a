@@ -10,6 +10,7 @@ export const NOTIFICATION_TYPES = [
   "project",
   "payment",
   "announcement",
+  "membership",
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
@@ -24,6 +25,7 @@ export const NOTIFICATION_TYPE_LABELS: Record<NotificationType, string> = {
   project: "Projet",
   payment: "Paiement",
   announcement: "Annonce",
+  membership: "Adhésion",
 };
 
 export type NotificationTab = "toutes" | "non_lues" | "lues" | "importantes";

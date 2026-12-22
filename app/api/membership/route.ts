@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { signToken } from "@/lib/jwt";
+import { MEMBERSHIP_REVIEWER_ROLES } from "@/lib/membership-review";
 
 const schema = z.object({
   firstName: z.string().min(2),
@@ -67,6 +68,28 @@ export async function POST(request: NextRequest) {
     },
     include: { profile: true },
   });
+
+  // Prévenir le bureau qu'une demande attend un examen (sans bloquer l'inscription en cas d'échec).
+  try {
+    const reviewers = await prisma.profile.findMany({
+      where: { role: { in: [...MEMBERSHIP_REVIEWER_ROLES] }, status: "approved" },
+      select: { id: true },
+    });
+    if (reviewers.length > 0 && user.profile) {
+      await prisma.notification.createMany({
+        data: reviewers.map((r) => ({
+          userId: r.id,
+          title: "Nouvelle demande d'adhésion",
+          message: `${firstName} ${lastName} (${city}, ${country}) souhaite rejoindre l'association.`,
+          type: "membership",
+          relatedEntityId: user.profile!.id,
+          relatedEntityType: "membership_request",
+        })),
+      });
+    }
+  } catch (err) {
+    console.error("[membership] notification du bureau impossible :", err);
+  }
 
   const token = signToken({ userId: user.id, email: user.email });
 

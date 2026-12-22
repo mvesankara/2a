@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   Bell, CheckCircle2, ChevronLeft, ChevronRight, FileText, CheckSquare, Users,
   FolderKanban, MessageSquare, CreditCard, Megaphone, Star, MoreVertical,
-  Filter, Zap, Mail, Settings,
+  Filter, Zap, Mail, Settings, UserCheck,
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -53,6 +53,7 @@ const TYPE_ICONS: Record<string, { icon: React.ElementType; bg: string; cls: str
   project: { icon: FolderKanban, bg: "bg-purple-50", cls: "text-purple-600" },
   payment: { icon: CreditCard, bg: "bg-rose-50", cls: "text-rose-600" },
   announcement: { icon: Megaphone, bg: "bg-teal-50", cls: "text-teal-600" },
+  membership: { icon: UserCheck, bg: "bg-emerald-50", cls: "text-emerald-600" },
 };
 
 const PERIOD_OPTIONS = [
@@ -216,6 +217,10 @@ export default function NotificationsPage() {
       router.push(`/dashboard/evenements/${n.relatedEntityId}`);
     } else if (n.relatedEntityType === "project" && n.relatedEntityId) {
       router.push(`/dashboard/projets/${n.relatedEntityId}`);
+    } else if (n.relatedEntityType === "membership_request") {
+      router.push("/dashboard/admin/adhesions");
+    } else if (n.relatedEntityType === "membership") {
+      router.push("/dashboard/espace-personnel");
     }
   }
 

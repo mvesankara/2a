@@ -77,7 +77,7 @@ export default function Step3Documents({
       <FileUploadZone
         label="Photo de profil"
         hint="JPG, PNG ou WEBP"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp"
         file={data.profilePhoto}
         icon={ImageIcon}
         onChange={(f) => onChange({ profilePhoto: f })}
@@ -86,8 +86,8 @@ export default function Step3Documents({
       {/* Pièce d'identité */}
       <FileUploadZone
         label="Pièce d'identité (CNI, Passeport, Permis)"
-        hint="JPG, PNG ou PDF"
-        accept="image/*,.pdf"
+        hint="PDF, JPG, PNG ou WEBP"
+        accept="image/jpeg,image/png,image/webp,application/pdf"
         file={data.idDocument}
         icon={FileText}
         onChange={(f) => onChange({ idDocument: f })}

@@ -51,3 +51,6 @@ yarn-debug.log*
 
 # Test coverage
 /coverage/
+
+# Fichiers privés (pièces d'identité) — jamais dans git ni dans public/
+/storage/

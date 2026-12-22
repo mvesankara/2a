@@ -24,3 +24,20 @@ export function requireAuthApi(
   }
   return handler(request, user);
 }
+
+/**
+ * Variante qui accepte aussi le cookie `token` : nécessaire pour les fichiers ouverts
+ * par un simple lien (<a href>), que le navigateur demande sans en-tête Authorization.
+ * À réserver aux routes GET en lecture seule.
+ */
+export function getUserFromRequestOrCookie(request: NextRequest): { userId: string; email: string } | null {
+  const fromHeader = getUserFromRequest(request);
+  if (fromHeader) return fromHeader;
+  const token = request.cookies.get("token")?.value;
+  if (!token) return null;
+  try {
+    return verifyToken(token);
+  } catch {
+    return null;
+  }
+}
