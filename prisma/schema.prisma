@@ -81,8 +81,17 @@ model Profile {
   membershipType          String?       @map("membership_type")
   membershipExpiresAt     DateTime?     @map("membership_expires_at")
   idDocumentUrl           String?       @map("id_document_url")
+  jobTitle                String?       @map("job_title")
+  twoFactorEnabled        Boolean       @default(false) @map("two_factor_enabled")
+  locale                  String        @default("fr") @map("locale")
+  themePreference         String        @default("clair") @map("theme_preference")
   role                    UserRole?
   status                  ProfileStatus @default(pending)
+  reviewedAt              DateTime?     @map("reviewed_at")
+  reviewedById            String?       @map("reviewed_by")
+  reviewedBy              Profile?      @relation("MembershipReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedProfiles        Profile[]     @relation("MembershipReviewer")
+  rejectionReason         String?       @map("rejection_reason")
   isEmailVerified         Boolean       @default(false) @map("is_email_verified")
   skills                  String[]
   associationContribution String?       @map("association_contribution")
@@ -99,7 +108,18 @@ model Profile {
   tasks             Task[]
   sentInvitations   ProjectInvitation[]   @relation("ProjectInvitedBy")
   authoredArticles  Article[]             @relation("ArticleAuthor")
+  conversations     ConversationParticipant[]
+  sentMessages      Message[]
+  paymentMethods    PaymentMethod[]
+  payments          Payment[]
+  ownedDocuments    Document[]
+  documentFolders   DocumentFolder[]
+  documentShares    DocumentShare[]
 
+  contactMessages ContactMessage[]
+  donations       Donation[]
+
+  @@index([status, createdAt])
   @@map("profiles")
 }
 
@@ -139,6 +159,7 @@ model Project {
   activities          ProjectActivity[]
   indicators          ProjectIndicator[]
   documents           Document[]
+  conversations       Conversation[]
 
   @@map("projects")
 }
@@ -241,17 +262,52 @@ model ProjectInvitation {
 }
 
 model Document {
-  id        String   @id @default(uuid())
-  name      String
-  fileType  String   @default("PDF") @map("file_type")
-  url       String?
-  sizeBytes Int?     @map("size_bytes")
-  isPublic  Boolean  @default(true) @map("is_public")
-  projectId String?  @map("project_id")
-  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
-  createdAt DateTime @default(now()) @map("created_at")
+  id         String         @id @default(uuid())
+  name       String
+  fileType   String         @default("PDF") @map("file_type")
+  url        String?
+  sizeBytes  Int?           @map("size_bytes")
+  isPublic   Boolean        @default(true) @map("is_public")
+  isFavorite Boolean        @default(false) @map("is_favorite")
+  projectId  String?        @map("project_id")
+  project    Project?       @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  eventId    String?        @map("event_id")
+  event      Event?         @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  ownerId    String?        @map("owner_id")
+  owner      Profile?       @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  folderId   String?        @map("folder_id")
+  folder     DocumentFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  createdAt  DateTime       @default(now()) @map("created_at")
+  updatedAt  DateTime       @updatedAt @map("updated_at")
+
+  shares     DocumentShare[]
 
   @@map("documents")
+}
+
+model DocumentFolder {
+  id        String   @id @default(uuid())
+  name      String
+  ownerId   String   @map("owner_id")
+  owner     Profile  @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  documents Document[]
+
+  @@map("document_folders")
+}
+
+model DocumentShare {
+  id         String   @id @default(uuid())
+  documentId String   @map("document_id")
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  profileId  String   @map("profile_id")
+  profile    Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@unique([documentId, profileId])
+  @@index([profileId])
+  @@map("document_shares")
 }
 
 model Event {
@@ -262,11 +318,40 @@ model Event {
   startDate   DateTime @map("start_date")
   endDate     DateTime? @map("end_date")
   type        String?
+  imageUrl    String?  @map("image_url")
+  category    String?
+  format      String?  @default("presentiel")
+  capacity    Int?
+  isFeatured  Boolean  @default(false) @map("is_featured")
+  objectives  String?
+  targetAudience       String? @map("target_audience")
+  recommendedEquipment String? @map("recommended_equipment")
+  contactEmail String? @map("contact_email")
+  contactPhone String? @map("contact_phone")
+  visibility  String   @default("public")
+  allowRegistrations Boolean @default(true) @map("allow_registrations")
+  isPublished Boolean  @default(false) @map("is_published")
   createdBy   String?  @map("created_by")
   createdAt   DateTime? @default(now()) @map("created_at")
   participants EventParticipant[]
+  scheduleItems EventScheduleItem[]
+  documents    Document[]
 
+  @@index([startDate])
   @@map("events")
+}
+
+model EventScheduleItem {
+  id        String    @id @default(uuid())
+  eventId   String    @map("event_id")
+  event     Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  startTime String    @map("start_time")
+  endTime   String?   @map("end_time")
+  title     String
+  order     Int       @default(0)
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@map("event_schedule_items")
 }
 
 model EventParticipant {
@@ -275,9 +360,11 @@ model EventParticipant {
   event     Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
   profileId String  @map("profile_id")
   profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  status    String?
+  role      String? @default("Participant")
+  status    String? @default("inscrit")
   createdAt DateTime? @default(now()) @map("created_at")
 
+  @@unique([eventId, profileId])
   @@map("event_participants")
 }
 
@@ -287,6 +374,7 @@ model Article {
   summary         String
   content         String
   published       Boolean  @default(false)
+  section         String   @default("vie_associative")
   category        String?
   imageUrl        String?  @map("image_url")
   views           Int      @default(0)
@@ -300,6 +388,7 @@ model Article {
   createdAt       DateTime? @default(now()) @map("created_at")
   updatedAt       DateTime? @updatedAt @map("updated_at")
 
+  @@index([published, visibility, section])
   @@map("articles")
 }
 
@@ -321,11 +410,87 @@ model Notification {
   message           String
   type              String
   isRead            Boolean  @default(false) @map("is_read")
+  isImportant       Boolean  @default(false) @map("is_important")
   relatedEntityId   String?  @map("related_entity_id")
   relatedEntityType String?  @map("related_entity_type")
   createdAt         DateTime? @default(now()) @map("created_at")
 
+  @@index([userId])
   @@map("notifications")
+}
+
+model Conversation {
+  id           String    @id @default(uuid())
+  type         String    @default("direct") @map("type")
+  projectId    String?   @map("project_id")
+  project      Project?  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title        String?
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  participants ConversationParticipant[]
+  messages     Message[]
+
+  @@map("conversations")
+}
+
+model ConversationParticipant {
+  id             String       @id @default(uuid())
+  conversationId String       @map("conversation_id")
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  profileId      String       @map("profile_id")
+  profile        Profile      @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  lastReadAt     DateTime?    @map("last_read_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  @@unique([conversationId, profileId])
+  @@index([profileId])
+  @@map("conversation_participants")
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  conversationId String       @map("conversation_id")
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String       @map("sender_id")
+  sender         Profile      @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  content        String
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+model PaymentMethod {
+  id          String   @id @default(uuid())
+  profileId   String   @map("profile_id")
+  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  brand       String
+  last4       String
+  expMonth    Int      @map("exp_month")
+  expYear     Int      @map("exp_year")
+  isDefault   Boolean  @default(false) @map("is_default")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([profileId])
+  @@map("payment_methods")
+}
+
+model Payment {
+  id                String    @id @default(uuid())
+  profileId         String    @map("profile_id")
+  profile           Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  label             String
+  type              String
+  amount            Float
+  status            String    @default("en_attente")
+  relatedEntityId   String?   @map("related_entity_id")
+  relatedEntityType String?   @map("related_entity_type")
+  paidAt            DateTime? @map("paid_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  @@index([profileId])
+  @@map("payments")
 }
 
 model PersonalProject {
@@ -339,4 +504,49 @@ model PersonalProject {
   createdAt   DateTime @default(now()) @map("created_at")
 
   @@map("personal_projects")
+}
+
+model ContactMessage {
+  id        String   @id @default(uuid())
+  subject   String
+  name      String
+  email     String
+  message   String
+  profileId String?  @map("profile_id")
+  profile   Profile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  ipHash    String?  @map("ip_hash")
+  status    String   @default("nouveau")
+  consentAt DateTime @map("consent_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([ipHash, createdAt])
+  @@map("contact_messages")
+}
+
+/// Promesse de don faite depuis /don. Le statut passe à « recu » quand le bureau constate le versement.
+model Donation {
+  id                String    @id @default(uuid())
+  reference         String    @unique
+  amountCents       Int       @map("amount_cents")
+  currency          String    @default("EUR")
+  frequency         String
+  method            String
+  status            String    @default("en_attente")
+  donorName         String    @map("donor_name")
+  donorEmail        String    @map("donor_email")
+  wantsReceipt      Boolean   @default(false) @map("wants_receipt")
+  receiptAddress    String?   @map("receipt_address")
+  profileId         String?   @map("profile_id")
+  profile           Profile?  @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  ipHash            String?   @map("ip_hash")
+  consentAt         DateTime  @map("consent_at")
+  receivedAt        DateTime? @map("received_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@index([ipHash, createdAt])
+  @@index([profileId])
+  @@map("donations")
 }

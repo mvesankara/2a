@@ -66,11 +66,17 @@ export default function ForgotPasswordPage() {
 
           {/* Right: image + decorations */}
           <div className="hidden lg:block relative bg-gray-100 overflow-hidden">
+            {/* Place /public/images/forgot-password-hero.jpg to show a real photo instead of this placeholder */}
             <div
               className="absolute inset-0 bg-cover bg-center"
               style={{ backgroundImage: "url('/images/forgot-password-hero.jpg')" }}
             />
-            <div className="absolute inset-0 bg-primary/10" />
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/40 to-primary/80 flex items-center justify-center">
+              <div className="text-center text-white/60 p-8">
+                <div className="text-6xl mb-4">🔑</div>
+                <p className="text-sm">Photo à ajouter ici<br /><span className="text-xs opacity-70">public/images/forgot-password-hero.jpg</span></p>
+              </div>
+            </div>
 
             {/* Geometric diamond decorations */}
             <div className="absolute top-0 right-0 pointer-events-none">

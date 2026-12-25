@@ -1,13 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
-import { requireAuthApi } from "@/lib/auth-middleware";
+import { getUserFromRequest, requireAuthApi } from "@/lib/auth-middleware";
+import { articleSectionSchema, readableArticlesWhere } from "@/lib/articles";
+import { getArticleViewer } from "@/lib/article-viewer";
 
 const updateSchema = z.object({
   title:      z.string().min(1).max(300).optional(),
   summary:    z.string().max(500).optional(),
   content:    z.string().optional(),
   category:   z.string().optional().nullable(),
+  section:    articleSectionSchema.optional(),
   tags:       z.array(z.string()).optional(),
   visibility: z.enum(["public", "membres", "prive"]).optional(),
   published:  z.boolean().optional(),
@@ -16,12 +19,13 @@ const updateSchema = z.object({
 const authorSelect = { id: true, firstName: true, lastName: true, avatarUrl: true } as const;
 
 export async function GET(
-  _req: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const article = await prisma.article.findUnique({
-    where: { id },
+  const viewer = await getArticleViewer(getUserFromRequest(request)?.userId);
+  const article = await prisma.article.findFirst({
+    where: { id, AND: [readableArticlesWhere(viewer)] },
     include: { authorProfile: { select: authorSelect } },
   });
   if (!article) return NextResponse.json({ error: "Article introuvable" }, { status: 404 });
@@ -55,6 +59,7 @@ export async function PATCH(
         ...(parsed.data.summary    !== undefined && { summary:    parsed.data.summary }),
         ...(parsed.data.content    !== undefined && { content:    parsed.data.content }),
         ...(parsed.data.category   !== undefined && { category:   parsed.data.category }),
+        ...(parsed.data.section    !== undefined && { section:    parsed.data.section }),
         ...(parsed.data.tags       !== undefined && { tags:       parsed.data.tags }),
         ...(parsed.data.visibility !== undefined && { visibility: parsed.data.visibility }),
         ...(parsed.data.published  !== undefined && { published:  parsed.data.published }),

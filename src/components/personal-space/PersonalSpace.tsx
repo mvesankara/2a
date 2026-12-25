@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useCallback } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import ProfileHeader from "./ProfileHeader";
 import OverviewTab from "./OverviewTab";
@@ -90,7 +91,7 @@ function PersonalSpaceInner({ data }: PersonalSpaceProps) {
             Rejoignez un nouveau projet ou proposez une idée pour impacter davantage votre communauté.
           </p>
         </div>
-        <a
+        <Link
           href="/dashboard/projets"
           className="flex items-center gap-2 bg-primary text-white font-semibold text-sm px-6 py-3 rounded-xl hover:bg-primary/90 transition-colors flex-shrink-0"
         >
@@ -98,7 +99,7 @@ function PersonalSpaceInner({ data }: PersonalSpaceProps) {
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
             <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-        </a>
+        </Link>
       </div>
     </div>
   );

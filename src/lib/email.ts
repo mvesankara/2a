@@ -8,6 +8,8 @@
  * Pour un provider cloud (Resend, Mailgun…), remplacez sendEmail() par l'appel SDK correspondant.
  */
 
+import { ASSOCIATION_LOCATIONS } from "@/lib/association";
+
 interface SendEmailOptions {
   to: string;
   subject: string;
@@ -51,7 +53,7 @@ export function resetPasswordEmailTemplate(resetUrl: string, expiresInMinutes = 
           Votre mot de passe ne sera pas modifié.
         </p>
         <hr style="border:none;border-top:1px solid #eee;margin:24px 0;"/>
-        <p style="color:#bbb;font-size:12px;">2A – Acteurs de l&rsquo;Avenir · Libreville, Gabon</p>
+        <p style="color:#bbb;font-size:12px;">2A – Acteurs de l&rsquo;Avenir · ${ASSOCIATION_LOCATIONS.map(({ city, country }) => `${city}, ${country}`).join(" · ")}</p>
       </div>
     `,
   };

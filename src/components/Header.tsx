@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { Menu, X } from "lucide-react";
+import { LayoutDashboard, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
@@ -48,7 +48,7 @@ export default function Header() {
           </Link>
 
           {/* Desktop nav */}
-          <nav className="hidden lg:flex items-center gap-6">
+          <nav className="hidden xl:flex items-center gap-6">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
@@ -66,18 +66,19 @@ export default function Header() {
           </nav>
 
           {/* CTA buttons */}
-          <div className="hidden lg:flex items-center gap-3">
+          <div className="hidden xl:flex items-center gap-3">
             {user ? (
               <>
                 <Link
-                  href="/my-space"
-                  className="text-sm font-medium text-primary border border-primary rounded-full px-5 py-2 hover:bg-primary hover:text-white transition-colors"
+                  href="/dashboard"
+                  className="inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-white bg-primary border border-primary rounded-full px-5 py-2 hover:bg-primary/90 transition-colors"
                 >
-                  Mon espace
+                  <LayoutDashboard size={16} aria-hidden="true" />
+                  Tableau de bord
                 </Link>
                 <button
                   onClick={handleSignOut}
-                  className="text-sm font-medium text-white bg-primary rounded-full px-5 py-2 hover:bg-primary/90 transition-colors"
+                  className="text-sm font-medium text-gray-600 px-3 py-2 hover:text-primary transition-colors"
                 >
                   Déconnexion
                 </button>
@@ -102,7 +103,7 @@ export default function Header() {
 
           {/* Mobile hamburger */}
           <button
-            className="lg:hidden p-2 text-primary"
+            className="xl:hidden p-2 text-primary"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Menu"
           >
@@ -112,7 +113,7 @@ export default function Header() {
 
         {/* Mobile menu */}
         {mobileOpen && (
-          <div className="lg:hidden pb-4 border-t border-gray-100 pt-4">
+          <div className="xl:hidden pb-4 border-t border-gray-100 pt-4">
             <nav className="flex flex-col gap-3 mb-4">
               {navLinks.map((link) => (
                 <Link
@@ -131,8 +132,8 @@ export default function Header() {
             <div className="flex flex-col gap-2">
               {user ? (
                 <>
-                  <Link href="/my-space" className="text-center text-sm font-medium text-primary border border-primary rounded-full px-5 py-2">Mon espace</Link>
-                  <button onClick={handleSignOut} className="text-sm font-medium text-white bg-primary rounded-full px-5 py-2">Déconnexion</button>
+                  <Link href="/dashboard" onClick={() => setMobileOpen(false)} className="inline-flex items-center justify-center gap-2 text-sm font-semibold text-white bg-primary rounded-full px-5 py-2"><LayoutDashboard size={16} aria-hidden="true" />Tableau de bord</Link>
+                  <button onClick={handleSignOut} className="text-sm font-medium text-gray-600 px-5 py-2">Déconnexion</button>
                 </>
               ) : (
                 <>

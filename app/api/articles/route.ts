@@ -1,13 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
-import { requireAuthApi } from "@/lib/auth-middleware";
+import { getUserFromRequest, requireAuthApi } from "@/lib/auth-middleware";
+import { articleSectionSchema, readableArticlesWhere } from "@/lib/articles";
+import { getArticleViewer } from "@/lib/article-viewer";
 
 const createSchema = z.object({
   title:      z.string().min(1).max(300),
   summary:    z.string().max(500).default(""),
   content:    z.string().default(""),
   category:   z.string().optional().nullable(),
+  section:    articleSectionSchema.optional(),
   tags:       z.array(z.string()).optional().default([]),
   visibility: z.enum(["public", "membres", "prive"]).optional().default("public"),
   published:  z.boolean().optional().default(false),
@@ -27,7 +31,8 @@ export async function GET(request: NextRequest) {
   const page       = Math.max(1, parseInt(searchParams.get("page")  ?? "1",  10));
   const limit      = Math.min(50, Math.max(3, parseInt(searchParams.get("limit") ?? "6", 10)));
 
-  const where: Parameters<typeof prisma.article.findMany>[0]["where"] = {};
+  const readable = readableArticlesWhere(await getArticleViewer(getUserFromRequest(request)?.userId));
+  const where: Prisma.ArticleWhereInput = { AND: [readable] };
 
   if (search)   where.OR = [
     { title:   { contains: search, mode: "insensitive" } },
@@ -38,7 +43,7 @@ export async function GET(request: NextRequest) {
   if (status === "draft")     where.published = false;
   if (authorId) where.authorProfileId = authorId;
 
-  const orderMap: Record<string, Parameters<typeof prisma.article.findMany>[0]["orderBy"]> = {
+  const orderMap: Record<string, Prisma.ArticleFindManyArgs["orderBy"]> = {
     recent: [{ date: "desc" }, { createdAt: "desc" }],
     views:  { views: "desc" },
     likes:  { likes: "desc" },
@@ -55,6 +60,7 @@ export async function GET(request: NextRequest) {
     }),
     prisma.article.count({ where }),
     prisma.article.findMany({
+      where: readable,
       select: { published: true, views: true, likes: true },
     }),
   ]);
@@ -69,7 +75,7 @@ export async function GET(request: NextRequest) {
 
   // Categories list
   const categories = [...new Set(
-    (await prisma.article.findMany({ select: { category: true } }))
+    (await prisma.article.findMany({ where: readable, select: { category: true } }))
       .map(a => a.category).filter(Boolean) as string[]
   )].sort();
 
@@ -99,6 +105,7 @@ export async function POST(request: NextRequest) {
         summary:         parsed.data.summary,
         content:         parsed.data.content,
         category:        parsed.data.category ?? null,
+        section:         parsed.data.section,
         tags:            parsed.data.tags ?? [],
         visibility:      parsed.data.visibility ?? "public",
         published:       parsed.data.published ?? false,

@@ -30,3 +30,27 @@ yarn-debug.log*
 .DS_Store
 *.suo
 *.sw?
+
+# TypeScript cache
+*.tsbuildinfo
+
+# User uploaded files
+/public/uploads/**
+!/public/uploads/**/
+!/public/uploads/**/.gitkeep
+
+# Database backups
+/backups/
+*.dump
+*.backup
+*.sql.gz
+
+# Local credentials
+*.pem
+*.key
+
+# Test coverage
+/coverage/
+
+# Fichiers privés (pièces d'identité) — jamais dans git ni dans public/
+/storage/

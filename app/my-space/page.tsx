@@ -10,6 +10,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { profileApi } from "@/lib/api";
 
@@ -101,6 +103,13 @@ export default function MySpacePage() {
     <div className="flex flex-col min-h-screen">
       <Header />
       <main className="flex-grow container mx-auto px-4 py-8">
+        <Link
+          href="/dashboard"
+          className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline mb-4"
+        >
+          <ArrowLeft size={16} />
+          Retour à mon espace
+        </Link>
         <h1 className="text-3xl font-bold mb-4">Mon profil</h1>
         <form onSubmit={handleSubmit} className="space-y-4 max-w-lg">
           <div>

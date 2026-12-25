@@ -244,3 +244,65 @@ export interface ProjectItem {
   startDate: string | null;
   createdAt: string | null;
 }
+
+// Events
+export interface EventScheduleInput {
+  startTime: string;
+  endTime: string | null;
+  title: string;
+}
+
+export interface EventCreate {
+  title: string;
+  description: string;
+  location: string;
+  category: string;
+  format: "presentiel" | "virtuel" | "hybride";
+  startDate: string;
+  endDate: string;
+  capacity: number | null;
+  isFeatured: boolean;
+  visibility: "public" | "membres" | "prive";
+  allowRegistrations: boolean;
+  isPublished: boolean;
+  notifyMembers: boolean;
+  schedule: EventScheduleInput[];
+}
+
+export interface EventItem {
+  id: string;
+  title: string;
+  description: string | null;
+  location: string | null;
+  category: string | null;
+  format: string | null;
+  imageUrl: string | null;
+  startDate: string;
+  endDate: string | null;
+  capacity: number | null;
+  isFeatured: boolean;
+  visibility: string;
+  allowRegistrations: boolean;
+  isPublished: boolean;
+}
+
+export const eventApi = {
+  create: (data: Partial<EventCreate>) =>
+    request<EventItem>("/events", { method: "POST", body: JSON.stringify(data) }),
+
+  uploadImage: async (id: string, file: File): Promise<{ imageUrl: string }> => {
+    const token = getToken();
+    const form = new FormData();
+    form.append("image", file);
+    const res = await fetch(`/api/events/${id}/image`, {
+      method: "POST",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: form,
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.error ?? `Erreur ${res.status}`);
+    }
+    return res.json();
+  },
+};

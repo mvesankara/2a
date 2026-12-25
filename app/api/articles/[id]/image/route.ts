@@ -4,6 +4,13 @@ import path from "path";
 import prisma from "@/lib/prisma";
 import { requireAuthApi } from "@/lib/auth-middleware";
 
+const IMAGE_EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+};
+
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -23,10 +30,10 @@ export async function POST(
     const form = await req.formData().catch(() => null);
     const file = form?.get("image") as File | null;
     if (!file) return NextResponse.json({ error: "Aucune image fournie" }, { status: 400 });
-    if (!file.type.startsWith("image/")) return NextResponse.json({ error: "Type invalide" }, { status: 400 });
+    const ext = IMAGE_EXTENSIONS[file.type];
+    if (!ext) return NextResponse.json({ error: "Format invalide (JPG, PNG, WebP ou GIF)" }, { status: 400 });
     if (file.size > 5 * 1024 * 1024) return NextResponse.json({ error: "Fichier trop volumineux (max 5 Mo)" }, { status: 400 });
 
-    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
     const dir = path.join(process.cwd(), "public", "uploads", "articles");
     await mkdir(dir, { recursive: true });
     const filename = `${id}.${ext}`;

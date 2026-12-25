@@ -48,7 +48,7 @@ const cardMeta: Record<Mode, { title: string; desc: string }> = {
   },
 };
 
-const SAFE_REDIRECT_PREFIXES = ["/dashboard", "/my-space", "/projets", "/actualites", "/evenements"];
+const SAFE_REDIRECT_PREFIXES = ["/dashboard", "/my-space", "/projets", "/actualites", "/evenements", "/don"];
 
 function getSafeRedirect(param: string | null): string {
   if (!param) return "/dashboard";
@@ -116,12 +116,17 @@ export default function LoginPageContent() {
         className="hidden lg:block relative bg-primary"
         aria-hidden="true"
       >
-        {/* Place /public/images/login-hero.jpg to show a real photo */}
+        {/* Place /public/images/login-hero.jpg to show a real photo instead of this placeholder */}
         <div
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: "url('/images/login-hero.jpg')" }}
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/70 via-primary/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/70 via-primary/40 to-primary/90 flex items-center justify-center">
+          <div className="text-center text-white/60 p-8">
+            <div className="text-6xl mb-4">🤝</div>
+            <p className="text-sm">Photo à ajouter ici<br /><span className="text-xs opacity-70">public/images/login-hero.jpg</span></p>
+          </div>
+        </div>
       </div>
 
       {/* ── Form card: overlaps image on lg, stacked below on mobile ── */}

@@ -143,8 +143,8 @@ async function main() {
     });
     await prisma.profile.upsert({
       where: { id: m.profileId },
-      update: {},
-      create: { id: m.profileId, userId: m.userId, firstName: m.firstName, lastName: m.lastName, email: m.email, status: "approved", role: "adherent" },
+      update: { jobTitle: m.memberRole },
+      create: { id: m.profileId, userId: m.userId, firstName: m.firstName, lastName: m.lastName, email: m.email, status: "approved", role: "adherent", jobTitle: m.memberRole },
     });
   }
 
@@ -326,15 +326,118 @@ async function main() {
 
   // ─── Events ───────────────────────────────────────────────────────────────
   const events = [
-    { id: "evt-001", title: "Atelier : Leadership et impact",  location: "Libreville", startDate: new Date("2026-05-25T09:00:00"), type: "atelier" },
-    { id: "evt-002", title: "Journée de reboisement",          location: "Owendo",     startDate: new Date("2026-06-10T08:00:00"), type: "action" },
-    { id: "evt-003", title: "Forum des jeunes acteurs",        location: "Libreville", startDate: new Date("2026-06-22T09:00:00"), type: "forum" },
+    {
+      id: "evt-001", title: "Journée de reboisement communautaire",
+      description: "Mobilisons-nous pour planter 1 000 arbres et restaurer les espaces verts de notre quartier. Une journée d'action, de partage et de sensibilisation à la protection de l'environnement.",
+      location: "Bron – Parc de Parilly", category: "Environnement", format: "presentiel",
+      startDate: new Date("2026-06-22T08:00:00"), endDate: new Date("2026-06-22T16:30:00"),
+      capacity: 9, isFeatured: true, type: "action",
+      objectives: "Planter 1 000 arbres.\nRestaurer les espaces verts.\nSensibiliser la communauté.",
+      targetAudience: "Membres, sympathisants et familles.",
+      recommendedEquipment: "Tenue confortable, gants, casquette, bouteille d'eau.",
+      contactEmail: "evenements@acteursavenir.org",
+      contactPhone: "+33 6 12 34 56 78",
+    },
+    {
+      id: "evt-002", title: "Formation au numérique",
+      description: "Renforcement des compétences numériques pour les jeunes et les adultes.",
+      location: "Lyon – Espace associatif", category: "Formation", format: "presentiel",
+      startDate: new Date("2026-06-30T18:00:00"), endDate: new Date("2026-06-30T20:00:00"),
+      capacity: 40, isFeatured: false, type: "formation",
+    },
+    {
+      id: "evt-003", title: "Sommet des Jeunes Leaders",
+      description: "Rencontre, formation et mise en réseau des jeunes leaders associatifs.",
+      location: "Lyon – Centre des congrès", category: "Jeunesse", format: "presentiel",
+      startDate: new Date("2026-07-05T09:00:00"), endDate: new Date("2026-07-05T17:00:00"),
+      capacity: 120, isFeatured: false, type: "forum",
+    },
+    {
+      id: "evt-004", title: "Accès à l'énergie solaire",
+      description: "Installation de solutions solaires pour les communautés rurales — événement sur plusieurs jours.",
+      location: "Villeurbanne – Salle des projets", category: "Environnement", format: "presentiel",
+      startDate: new Date("2026-07-15T08:00:00"), endDate: new Date("2026-07-20T18:00:00"),
+      capacity: null, isFeatured: false, type: "action",
+    },
+    {
+      id: "evt-005", title: "Assemblée générale annuelle",
+      description: "Bilan de l'année et perspectives pour l'association.",
+      location: "Bron – Maison des associations", category: "Institutionnel", format: "presentiel",
+      startDate: new Date("2026-05-12T18:00:00"), endDate: new Date("2026-05-12T20:30:00"),
+      capacity: null, isFeatured: false, type: "assemblee",
+    },
   ];
   for (const e of events) {
+    const { objectives, targetAudience, recommendedEquipment, contactEmail, contactPhone, ...base } = e as typeof e & {
+      objectives?: string; targetAudience?: string; recommendedEquipment?: string; contactEmail?: string; contactPhone?: string;
+    };
     await prisma.event.upsert({
       where: { id: e.id },
+      update: {
+        description: e.description, category: e.category, format: e.format,
+        capacity: e.capacity, isFeatured: e.isFeatured, endDate: e.endDate,
+        objectives: objectives ?? null, targetAudience: targetAudience ?? null,
+        recommendedEquipment: recommendedEquipment ?? null,
+        contactEmail: contactEmail ?? null, contactPhone: contactPhone ?? null,
+      },
+      create: { ...base, objectives, targetAudience, recommendedEquipment, contactEmail, contactPhone },
+    });
+  }
+
+  // Programme horaire de l'événement phare (reboisement communautaire)
+  const evt001Schedule = [
+    { id: "evt-001-s1", startTime: "08:00", endTime: "08:30", title: "Accueil des participants et remise du matériel", order: 1 },
+    { id: "evt-001-s2", startTime: "08:30", endTime: "09:00", title: "Présentation des objectifs et consignes", order: 2 },
+    { id: "evt-001-s3", startTime: "09:00", endTime: "12:00", title: "Plantation des arbres (1ère partie)", order: 3 },
+    { id: "evt-001-s4", startTime: "12:00", endTime: "13:00", title: "Pause déjeuner (repas partagé)", order: 4 },
+    { id: "evt-001-s5", startTime: "13:00", endTime: "15:30", title: "Plantation et finalisation (2e partie)", order: 5 },
+    { id: "evt-001-s6", startTime: "15:30", endTime: "16:30", title: "Bilan de la journée et remerciements", order: 6 },
+  ];
+  for (const s of evt001Schedule) {
+    await prisma.eventScheduleItem.upsert({
+      where: { id: s.id },
+      update: { startTime: s.startTime, endTime: s.endTime, title: s.title, order: s.order },
+      create: { ...s, eventId: "evt-001" },
+    });
+  }
+
+  // Documents liés à l'événement phare
+  const evt001Documents = [
+    { id: "evt-001-doc1", name: "Guide du bénévole – Reboisement", fileType: "PDF", sizeBytes: 820_000 },
+    { id: "evt-001-doc2", name: "Plan du parc de Parilly", fileType: "PDF", sizeBytes: 410_000 },
+    { id: "evt-001-doc3", name: "Charte sécurité journée plantation", fileType: "PDF", sizeBytes: 150_000 },
+  ];
+  for (const d of evt001Documents) {
+    await prisma.document.upsert({
+      where: { id: d.id },
       update: {},
-      create: e,
+      create: { ...d, eventId: "evt-001", isPublic: true },
+    });
+  }
+
+  // Inscriptions du compte démo (Kevin, "Formateur") à quelques événements
+  const eventRegistrations = [
+    { id: "evtp-kevin-001", eventId: "evt-001", profileId: "prof-kevin-demo", status: "inscrit", role: "Participant" },
+    { id: "evtp-kevin-002", eventId: "evt-002", profileId: "prof-kevin-demo", status: "inscrit", role: "Participant" },
+  ];
+  for (const r of eventRegistrations) {
+    await prisma.eventParticipant.upsert({
+      where: { eventId_profileId: { eventId: r.eventId, profileId: r.profileId } },
+      update: { status: r.status, role: r.role },
+      create: r,
+    });
+  }
+
+  // Inscrit les membres de démo déjà existants à l'événement phare, pour un compteur réaliste
+  const evt001ExtraParticipants = [
+    "prof-jean-demo", "prof-sophie-demo", "prof-alain-demo", "prof-linda-demo",
+    "prof-mouandza-demo", "prof-marie-demo", "prof-pauline-demo",
+  ];
+  for (const profileId of evt001ExtraParticipants) {
+    await prisma.eventParticipant.upsert({
+      where: { eventId_profileId: { eventId: "evt-001", profileId } },
+      update: {},
+      create: { eventId: "evt-001", profileId, status: "inscrit", role: "Participant" },
     });
   }
 
@@ -362,22 +465,167 @@ async function main() {
     { id: "art-020", title: "Volontariat international : retours d'expériences",                summary: "Ils ont donné de leur temps à l'étranger et en sont revenus transformés.",                           category: "Engagement",    authorId: "prof-jean-demo",     published: true,  views: 510,  likes: 73,  date: "2025-03-03" },
   ];
 
+  const articleSections: Record<string, string> = {
+    "art-001": "formations", "art-002": "projets",    "art-004": "projets",
+    "art-006": "evenements", "art-007": "projets",    "art-008": "evenements",
+    "art-009": "projets",    "art-010": "formations", "art-011": "formations",
+    "art-012": "evenements", "art-014": "projets",    "art-016": "projets",
+    "art-019": "formations",
+  };
+
   for (const a of articles) {
+    const section = articleSections[a.id] ?? "vie_associative";
     await prisma.article.upsert({
       where: { id: a.id },
-      update: { views: a.views, likes: a.likes, published: a.published },
+      update: { views: a.views, likes: a.likes, published: a.published, section },
       create: {
         id: a.id, title: a.title, summary: a.summary,
         content: `<p>${a.summary}</p><p>Contenu complet de l'article à venir...</p>`,
-        category: a.category, published: a.published,
+        category: a.category, section, published: a.published,
         views: a.views, likes: a.likes,
         authorProfileId: a.authorId,
         date: new Date(a.date), createdAt: new Date(a.date),
+        tags: [],
       },
     });
   }
 
-  console.log("✓ Seed terminé — 28 projets, 4 stats, 4 documents, 3 événements, 20 articles");
+  // ─── Documents de démo (profil Kevin — Formateur) ─────────────────────────
+  await prisma.documentFolder.upsert({
+    where: { id: "folder-reboisement" },
+    update: {},
+    create: { id: "folder-reboisement", name: "Réunion – Reboisement", ownerId: "prof-kevin-demo" },
+  });
+
+  const demoDocuments = [
+    { id: "doc-kevin-001", name: "Programme de la journée.pdf", fileType: "PDF", sizeBytes: 1_200_000, folderId: null, updatedAt: new Date(Date.now() - 16 * 60 * 60 * 1000) },
+    { id: "doc-kevin-002", name: "Compte rendu – Projet solaire.docx", fileType: "DOCX", sizeBytes: 568_000, folderId: null, updatedAt: new Date("2025-06-17") },
+    { id: "doc-kevin-003", name: "Suivi des contributions.xlsx", fileType: "XLSX", sizeBytes: 324_000, folderId: null, updatedAt: new Date("2025-06-15") },
+    { id: "doc-kevin-004", name: "Photos – Plantation.jpg", fileType: "JPG", sizeBytes: 2_800_000, folderId: null, updatedAt: new Date("2025-06-12") },
+  ];
+
+  for (const d of demoDocuments) {
+    await prisma.document.upsert({
+      where: { id: d.id },
+      update: { updatedAt: d.updatedAt },
+      create: {
+        id: d.id, name: d.name, fileType: d.fileType, sizeBytes: d.sizeBytes,
+        isPublic: false, ownerId: "prof-kevin-demo", folderId: d.folderId,
+        projectId: d.id === "doc-kevin-002" ? "proj-001" : null,
+        createdAt: d.updatedAt, updatedAt: d.updatedAt,
+      },
+    });
+  }
+
+  await prisma.document.update({ where: { id: "doc-kevin-001" }, data: { isFavorite: true } }).catch(() => {});
+
+  await prisma.documentShare.upsert({
+    where: { documentId_profileId: { documentId: "doc-kevin-002", profileId: "prof-marie-demo" } },
+    update: {},
+    create: { documentId: "doc-kevin-002", profileId: "prof-marie-demo" },
+  });
+
+  // ─── Paiements de démo (profil Kevin — Formateur) ─────────────────────────
+  await prisma.paymentMethod.upsert({
+    where: { id: "pm-kevin-mastercard" },
+    update: {},
+    create: {
+      id: "pm-kevin-mastercard", profileId: "prof-kevin-demo",
+      brand: "mastercard", last4: "4826", expMonth: 9, expYear: 2028, isDefault: true,
+    },
+  });
+
+  const demoPayments = [
+    { id: "pay-001", label: "Contribution – Reboisement communautaire", type: "contribution", amount: 50, status: "valide", relatedEntityId: "evt-001", relatedEntityType: "event", createdAt: new Date("2025-06-10"), paidAt: new Date("2025-06-10") },
+    { id: "pay-002", label: "Participation – Formation au numérique", type: "evenement", amount: 20, status: "valide", relatedEntityId: null, relatedEntityType: null, createdAt: new Date("2025-05-28"), paidAt: new Date("2025-05-28") },
+    { id: "pay-003", label: "Cotisation annuelle 2A (2025)", type: "cotisation", amount: 30, status: "valide", relatedEntityId: null, relatedEntityType: null, createdAt: new Date("2025-04-10"), paidAt: new Date("2025-04-10") },
+    { id: "pay-004", label: "Don – Projet Énergie solaire", type: "don", amount: 20, status: "en_attente", relatedEntityId: "proj-001", relatedEntityType: "project", createdAt: new Date("2025-03-15"), paidAt: null },
+  ];
+
+  for (const p of demoPayments) {
+    await prisma.payment.upsert({
+      where: { id: p.id },
+      update: { status: p.status },
+      create: {
+        id: p.id, profileId: "prof-kevin-demo", label: p.label, type: p.type, amount: p.amount,
+        status: p.status, relatedEntityId: p.relatedEntityId, relatedEntityType: p.relatedEntityType,
+        createdAt: p.createdAt, paidAt: p.paidAt,
+      },
+    });
+  }
+
+  // ─── Messagerie de démo (profil Kevin — Formateur) ────────────────────────
+  const directConv = await prisma.conversation.upsert({
+    where: { id: "conv-kevin-marie" },
+    update: {},
+    create: {
+      id: "conv-kevin-marie",
+      type: "direct",
+      participants: {
+        create: [{ profileId: "prof-kevin-demo" }, { profileId: "prof-marie-demo" }],
+      },
+    },
+  });
+
+  const projectConv = await prisma.conversation.upsert({
+    where: { id: "conv-proj-001-team" },
+    update: {},
+    create: {
+      id: "conv-proj-001-team",
+      type: "project",
+      projectId: "proj-001",
+      title: "Équipe – Accès à l'énergie solaire",
+      participants: {
+        create: [
+          { profileId: "prof-kevin-demo" },
+          { profileId: "prof-mouandza-demo" },
+          { profileId: "prof-jean-demo" },
+        ],
+      },
+    },
+  });
+
+  const demoMessages = [
+    { id: "msg-001", conversationId: directConv.id, senderId: "prof-marie-demo", content: "Bonjour Kevin, peux-tu valider le planning des sessions pour la semaine prochaine ?", createdAt: d(-2) },
+    { id: "msg-002", conversationId: directConv.id, senderId: "prof-kevin-demo", content: "Bonjour Marie, c'est noté, je regarde ça aujourd'hui.", createdAt: d(-2) },
+    { id: "msg-003", conversationId: projectConv.id, senderId: "prof-mouandza-demo", content: "L'équipe a bien avancé sur l'installation des panneaux au centre 2.", createdAt: d(-1) },
+    { id: "msg-004", conversationId: projectConv.id, senderId: "prof-jean-demo", content: "Vous avez un nouveau message de l'équipe du projet « Accès à l'énergie solaire ».", createdAt: d(-1) },
+  ];
+
+  for (const m of demoMessages) {
+    await prisma.message.upsert({
+      where: { id: m.id },
+      update: {},
+      create: { id: m.id, conversationId: m.conversationId, senderId: m.senderId, content: m.content, createdAt: m.createdAt },
+    });
+  }
+
+  // ─── Notifications de démo (profil Kevin — Formateur) ────────────────────
+  const notifications = [
+    { id: "notif-001", title: "Nouvel événement : Reboisement communautaire", message: "Un événement qui pourrait vous intéresser a été publié pour le 22 juin 2026.", type: "event", isRead: false, isImportant: false, relatedEntityId: "evt-001", relatedEntityType: "event", createdAt: d(0) },
+    { id: "notif-002", title: "Invitation à rejoindre un projet", message: "Vous êtes invité à participer au projet « Agriculture durable ».", type: "invitation", isRead: false, isImportant: false, relatedEntityId: null, relatedEntityType: null, createdAt: d(0) },
+    { id: "notif-003", title: "Tâche assignée", message: "Une nouvelle tâche vous a été attribuée : « Finaliser le rapport d'avancement ».", type: "task", isRead: false, isImportant: false, relatedEntityId: "proj-001", relatedEntityType: "project", createdAt: d(0) },
+    { id: "notif-004", title: "Document partagé", message: "Un nouveau document a été ajouté dans « Formation au numérique ».", type: "document", isRead: true, isImportant: true, relatedEntityId: null, relatedEntityType: null, createdAt: d(0) },
+    { id: "notif-005", title: "Nouveau message", message: "Vous avez un nouveau message de l'équipe du projet « Accès à l'énergie solaire ».", type: "message", isRead: true, isImportant: false, relatedEntityId: null, relatedEntityType: null, createdAt: d(0) },
+    { id: "notif-006", title: "Mise à jour de projet", message: "Le projet « Accès à l'eau potable » a été mis à jour (progression : 80 %).", type: "project", isRead: true, isImportant: false, relatedEntityId: "proj-001", relatedEntityType: "project", createdAt: d(0) },
+    { id: "notif-007", title: "Paiement confirmé", message: "Votre contribution pour l'événement « Sommet des Jeunes Leaders » a été validée.", type: "payment", isRead: true, isImportant: false, relatedEntityId: null, relatedEntityType: null, createdAt: d(-1) },
+    { id: "notif-008", title: "Annonce de l'association", message: "Programme des activités du mois de juin disponible.", type: "announcement", isRead: true, isImportant: false, relatedEntityId: null, relatedEntityType: null, createdAt: d(-1) },
+  ];
+
+  for (const n of notifications) {
+    await prisma.notification.upsert({
+      where: { id: n.id },
+      update: { isRead: n.isRead, isImportant: n.isImportant },
+      create: {
+        id: n.id, userId: "prof-kevin-demo", title: n.title, message: n.message, type: n.type,
+        isRead: n.isRead, isImportant: n.isImportant,
+        relatedEntityId: n.relatedEntityId, relatedEntityType: n.relatedEntityType,
+        createdAt: n.createdAt,
+      },
+    });
+  }
+
+  console.log("✓ Seed terminé — 28 projets, 4 stats, 4 documents projet, 5 événements (+ programme et 3 documents), 20 articles, 8 notifications, 2 conversations (4 messages), 4 paiements (1 moyen de paiement), 4 documents personnels (1 dossier, 1 partage)");
 }
 
 main()
